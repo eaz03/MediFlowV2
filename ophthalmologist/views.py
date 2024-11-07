@@ -53,6 +53,11 @@ def home(request):
     return render(request, 'home.html', {'files':files})
 
 @login_required
+def about(request):
+    if request.method == 'POST':
+        return render(request, 'about.html')
+
+@login_required
 def search(request):
     searchTerm = request.GET.get('searchPatient', '')
     try:
