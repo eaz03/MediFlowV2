@@ -1,0 +1,22 @@
+[project]
+name = "mediflow"
+version = "0.1.0"
+description = "Web application that streamlines the analysis of OCT exams for ophthalmologists."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.0.1",
+    # PDF generation (imported as `fpdf`; not the legacy pyfpdf package)
+    "fpdf2>=2.7.9",
+    "matplotlib>=3.10.8",
+    # pandas.read_excel needs openpyxl for .xlsx uploads
+    "openpyxl>=3.1.5",
+    "pandas>=2.3.3",
+    "pdfplumber>=0.11.9",
+    "pypdf2>=3.0.1",
+    "pypdfium2>=5.3.0",
+]
+
+[tool.uv]
+# Django project, not an installable library: don't build/install it into the venv.
+package = false

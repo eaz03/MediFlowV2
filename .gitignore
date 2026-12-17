@@ -1,13 +1,38 @@
+# --- Python / tooling ---
 *.pyc
-mediflowApp/migrations/0002_exam_patient_delete_uploadedfile_exam_patient.py
-mediflowApp/migrations/0003_remove_exam_patient.py
-venv/
-db.sqlite3
-media/uploads
-media/results
-media/test_folder
-google_auth/
-.venv/
 **/__pycache__/
+.venv/
+venv/
 !**/migrations/
-media/
+
+# --- Secrets ---
+.env
+google_auth/
+
+# --- Patient data: never commit (see CLAUDE.md, R10) ---
+# Database
+db.sqlite3
+*.sqlite3
+*.sqlite3-journal
+# Exams, generated reports and their folders
+*.pdf
+*.PDF
+media/uploads/
+media/results/
+media/test_folder/
+# Excel / CSV programming sheets
+*.xls
+*.xlsx
+*.xlsm
+*.csv
+
+# Exception: fake test fixtures only (R12)
+!**/tests/fixtures/**/*.pdf
+!**/tests/fixtures/**/*.xlsx
+!**/tests/fixtures/**/*.csv
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+
+CLAUDE.md

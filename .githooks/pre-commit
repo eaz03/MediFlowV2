@@ -1,0 +1,16 @@
+#!/bin/sh
+# Blocks commits that add or modify patient-data files (PDFs, databases, spreadsheets).
+# Enable once per clone:  git config core.hooksPath .githooks
+# Fake test fixtures under tests/fixtures/ are allowed.
+
+blocked=$(git diff --cached --name-only --diff-filter=ACMR \
+  | grep -iE '\.(pdf|sqlite3|xls|xlsx|xlsm|csv)$' \
+  | grep -vE '(^|/)tests/fixtures/')
+
+if [ -n "$blocked" ]; then
+  echo "Commit blocked: these files may contain patient data:" >&2
+  echo "$blocked" | sed 's/^/  - /' >&2
+  echo "Unstage them with: git restore --staged <file>" >&2
+  exit 1
+fi
+exit 0
