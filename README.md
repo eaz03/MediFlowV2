@@ -82,6 +82,28 @@ You can log in to the **admin panel** using the superuser credentials you create
 
 ---
 
+### 7. Settings and environment variables
+Settings live in `mediflow/settings/`:
+- `base.py`: shared by every environment.
+- `dev.py`: the default for local development. It works with no configuration.
+- `prod.py`: for a server. Select it with `DJANGO_SETTINGS_MODULE=mediflow.settings.prod`.
+
+| Variable | Used by | Meaning |
+|---|---|---|
+| `DJANGO_SECRET_KEY` | prod (required), dev (optional) | Long random secret, unique per server |
+| `DJANGO_ALLOWED_HOSTS` | prod (required), dev (optional) | Comma-separated host names or IPs |
+| `DJANGO_DEBUG` | dev | `false` to turn off debug pages locally |
+| `DJANGO_SECURE_COOKIES` | prod | `false` only for a server without HTTPS |
+
+To generate a secret key:
+```bash
+uv run python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+Logs are written to the console and to `logs/mediflow.log`. That folder is git-ignored because logs can contain patient identifiers.
+
+---
+
 ## **Usage**  
 - Upload OCT exam files from the web interface.  
 - Use the OCR functionality to extract data automatically.  
