@@ -18,9 +18,9 @@ import tempfile
 from django.core.files.base import ContentFile
 from django.test import TestCase, override_settings
 
-from administrator.models import CustomUser
-from exam.models import Exam
-from ophthalmologist.models import Ophthalmologist, Patient
+from accounts.models import CustomUser
+from exams.models import Exam
+from clinic.models import Ophthalmologist, Patient
 from tests.fixtures.fake_pdfs import ANA, english_exam_pdf
 
 # Fast hashing: these tests don't need real password security.

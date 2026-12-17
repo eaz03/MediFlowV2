@@ -11,10 +11,10 @@ from unittest import expectedFailure
 from django.test import Client
 from django.urls import reverse
 
-from exam.models import Exam
-from exam.extractors import RegexTextExtractor
-from exam.utils.text_extraction import text_extraction
-from ophthalmologist.models import Patient
+from exams.models import Exam
+from exams.services.regex_text_extractor import RegexTextExtractor
+from exams.services.bulk_text_extraction import text_extraction
+from clinic.models import Patient
 from tests.base_test_case import BaseTestCase
 from tests.fixtures import fake_excel, fake_pdfs
 from tests.fixtures.fake_pdfs import ANA, BETO

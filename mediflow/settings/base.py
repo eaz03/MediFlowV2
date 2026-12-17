@@ -34,10 +34,11 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    'administrator',
-    'statistic',
-    'ophthalmologist',
-    'exam',
+    # MediFlow apps (dependencies flow one way: clinic <- accounts, exams <- dashboard)
+    'clinic',
+    'accounts',
+    'exams',
+    'dashboard',
 ]
 
 MIDDLEWARE = [
@@ -55,7 +56,7 @@ ROOT_URLCONF = 'mediflow.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],  # project-wide templates (base.html)
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -86,7 +87,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # --- Authentication ---
 
 # Custom user model: users log in with their email address.
-AUTH_USER_MODEL = 'administrator.CustomUser'
+AUTH_USER_MODEL = 'accounts.CustomUser'
 
 AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',

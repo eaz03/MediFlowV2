@@ -9,8 +9,8 @@ from unittest import mock
 from django.contrib.messages import get_messages
 from django.urls import reverse
 
-from exam.models import Exam
-from exam.utils.generate_analysis import generate_analysis_pdf
+from exams.models import Exam
+from exams.services.report import generate_analysis_pdf
 from tests.base_test_case import BaseTestCase
 
 
@@ -33,7 +33,7 @@ def analysis_form(**overrides) -> dict:
 
 
 class AnalysisTest(BaseTestCase):
-    """ophthalmologist.views.view_pdf, exam.views.download and the report generator."""
+    """exams.views.view_pdf, exams.views.download and the report generator."""
 
     def setUp(self) -> None:
         super().setUp()
@@ -43,7 +43,7 @@ class AnalysisTest(BaseTestCase):
 
     # view_pdf writes its report to the relative path media/results/ (CLAUDE.md bug 4),
     # which would land in the real media folder, so the generator is replaced here.
-    @mock.patch('ophthalmologist.views.generate_analysis_pdf')
+    @mock.patch('exams.views.analysis.generate_analysis_pdf')
     def test_saving_marks_exam_analyzed(self, generate: mock.Mock) -> None:
         response = self.client.post(self.url, analysis_form())
         self.assertRedirects(response, reverse('view_patients'))
@@ -55,13 +55,13 @@ class AnalysisTest(BaseTestCase):
         self.assertEqual(self.exam.exam_type, 'Nervio_optico')
         generate.assert_called_once()
 
-    @mock.patch('ophthalmologist.views.generate_analysis_pdf')
+    @mock.patch('exams.views.analysis.generate_analysis_pdf')
     def test_saving_updates_patient_data(self, generate: mock.Mock) -> None:
         self.client.post(self.url, analysis_form(patient_health_insurance='EPS Nueva'))
         self.patient.refresh_from_db()
         self.assertEqual(self.patient.health_insurance, 'EPS Nueva')
 
-    @mock.patch('ophthalmologist.views.generate_analysis_pdf')
+    @mock.patch('exams.views.analysis.generate_analysis_pdf')
     def test_missing_field_saves_nothing(self, generate: mock.Mock) -> None:
         response = self.client.post(self.url, analysis_form(result_analysis=''))
         self.assertEqual(response.status_code, 200)

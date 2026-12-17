@@ -8,8 +8,8 @@ import json
 
 from django.urls import reverse
 
-from exam.models import Exam
-from ophthalmologist.models import Patient
+from exams.models import Exam
+from clinic.models import Patient
 from tests.base_test_case import BaseTestCase
 from tests.fixtures import fake_excel, fake_pdfs
 from tests.fixtures.fake_pdfs import ANA, BETO
@@ -34,7 +34,7 @@ def bulk_payload(folders: dict[str, list[tuple[str, bytes]]], sheet: bytes | Non
 
 
 class BulkInsertionTest(BaseTestCase):
-    """exam.views.bulk_insertion and its helpers."""
+    """exams.views.bulk_insertion and its helpers."""
 
     def post(self, data: dict):
         return self.client.post(reverse('bulk_insertion'), data)
@@ -102,4 +102,4 @@ class BulkInsertionTest(BaseTestCase):
         self.assertFalse(Exam.objects.exists())
 
     def test_get_shows_upload_page(self) -> None:
-        self.assertTemplateUsed(self.client.get(reverse('bulk_insertion')), 'bulk_insertion.html')
+        self.assertTemplateUsed(self.client.get(reverse('bulk_insertion')), 'exams/bulk_insertion.html')

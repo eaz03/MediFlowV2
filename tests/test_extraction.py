@@ -2,8 +2,8 @@
 Both text extractors read the fake exam PDFs correctly.
 
 There are currently two implementations (CLAUDE.md bug 3):
-- exam.extractors.RegexTextExtractor: single upload
-- exam.utils.text_extraction.text_extraction: bulk insertion
+- exams.services.regex_text_extractor.RegexTextExtractor: single upload
+- exams.services.bulk_text_extraction.text_extraction: bulk insertion
 R5 merges them; these tests must keep passing against the merged one.
 """
 
@@ -12,8 +12,8 @@ import logging
 
 from django.test import SimpleTestCase
 
-from exam.extractors import RegexTextExtractor
-from exam.utils.text_extraction import extract_multiple, text_extraction
+from exams.services.regex_text_extractor import RegexTextExtractor
+from exams.services.bulk_text_extraction import extract_multiple, text_extraction
 from tests.fixtures import fake_pdfs
 from tests.fixtures.fake_pdfs import ANA, BETO
 

@@ -5,15 +5,15 @@ step 2 confirms the edited data and validates it.
 
 from django.urls import reverse
 
-from exam.models import Exam
-from ophthalmologist.models import Patient
+from exams.models import Exam
+from clinic.models import Patient
 from tests.base_test_case import BaseTestCase
 from tests.fixtures import fake_pdfs
 from tests.fixtures.fake_pdfs import ANA
 
 
 class SingleUploadTest(BaseTestCase):
-    """The two-step upload flow in exam.views.new_exam and ExamUploadService."""
+    """The two-step upload flow in exams.views.new_exam and ExamUploadService."""
 
     def upload(self, content: bytes, name: str = 'exam.pdf'):
         return self.client.post(reverse('new_exam'), {
@@ -47,7 +47,7 @@ class SingleUploadTest(BaseTestCase):
     def test_step1_extracts_data_and_creates_unvalidated_exam(self) -> None:
         response = self.upload(fake_pdfs.english_exam_pdf())
         self.assertEqual(response.status_code, 200)
-        self.assertTemplateUsed(response, 'exam_form_valid.html')
+        self.assertTemplateUsed(response, 'exams/exam_form_valid.html')
         self.assertContains(response, ANA['id'])
 
         exam = Exam.objects.get()
