@@ -1,3 +1,5 @@
+> **Historical analysis.** Written before `exam/services.py` existed. The save-delete cycle and session state it describes were replaced by `ExamUploadService` (temporary `Exam(is_validated=False)`). Line numbers no longer match. See CLAUDE.md for the current state.
+
 # FR-1: Upload Exams (PDF/Image) in 3-Step Process
 
 ## Requirement

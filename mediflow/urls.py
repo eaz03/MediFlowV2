@@ -5,8 +5,8 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('ophthalmologist.urls')),  # Incluye URLs de ophthalmologist
-    path('administrator/', include('administrator.urls')),  # Incluye URLs de administrador
+    path('', include('ophthalmologist.urls')),  # Menu, login, patients and analysis pages
+    path('administrator/', include('administrator.urls')),  # Doctor and patient administration
     path('exam/', include('exam.urls')),
     path('statistics/', include('statistic.urls')),
 ]

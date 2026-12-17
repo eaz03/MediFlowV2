@@ -29,13 +29,13 @@ class AddOphthalmologistForm(forms.ModelForm):
         fields = ['id', 'name', 'last_name', 'email', 'medical_license', 'specialty']
 
     def save(self, commit=True):
-        # Crear el objeto Ophthalmologist
+        # Build the Ophthalmologist object
         ophthalmologist = super().save(commit=False)
         
         if commit:
-            ophthalmologist.save()  # Guardar el oftalmólogo en la BD
+            ophthalmologist.save()  # Save the ophthalmologist to the database
 
-            # Crear el usuario asociado al oftalmólogo
+            # Create the login account linked to this ophthalmologist
             user = CustomUser(
                 email=ophthalmologist.email,
                 first_name=ophthalmologist.name,
@@ -43,10 +43,10 @@ class AddOphthalmologistForm(forms.ModelForm):
                 ophthalmologist=ophthalmologist
             )
             
-            # Usar la contraseña ingresada por el administrador
+            # Use the password entered by the administrator
             raw_password = self.cleaned_data.get('password')
             
-            # Guardar la contraseña de manera segura
+            # Store the password hashed, never in plain text
             user.set_password(raw_password)
             user.save()
 
@@ -63,7 +63,7 @@ class EditPatientForm(forms.ModelForm):
         widget=forms.Select(),
     )
 
-    # Definimos el campo 'doctor' como un ModelChoiceField
+    # 'doctor' is a dropdown of existing ophthalmologists
     doctor = forms.ModelChoiceField(
         queryset=Ophthalmologist.objects.all(),
         widget=forms.Select(),
@@ -74,7 +74,7 @@ class EditPatientForm(forms.ModelForm):
         model = Patient
         fields = ['identification', 'name', 'last_name', 'email', 'phone', 'date_of_birth', 'gender', 'address', 'health_insurance', 'doctor']
         widgets = {
-            'date_of_birth': forms.DateInput(attrs={'type': 'date'}),  # Esto es para el campo de fecha de nacimiento
-            'gender': forms.Select(),  # Esto es para el campo de género, que ahora ya está en ChoiceField
-            'doctor': forms.Select(),  # Selección de oftalmólogo
+            'date_of_birth': forms.DateInput(attrs={'type': 'date'}),  # Native date picker for date of birth
+            'gender': forms.Select(),  # Gender is a ChoiceField, rendered as a dropdown
+            'doctor': forms.Select(),  # Ophthalmologist dropdown
         }

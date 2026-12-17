@@ -6,7 +6,7 @@ class CustomUserAdmin(admin.ModelAdmin):
     model = CustomUser
     list_display = ('email', 'first_name', 'last_name', 'ophthalmologist', 'is_active', 'is_staff')
     list_filter = ('is_active', 'is_staff', 'ophthalmologist')
-    search_fields = ('email', 'first_name', 'last_name', 'ophthalmologist__name')  # Búsqueda por nombre de oftalmólogo
+    search_fields = ('email', 'first_name', 'last_name', 'ophthalmologist__name')  # Also search by the linked ophthalmologist's name
     ordering = ('email',)
 
     fieldsets = (

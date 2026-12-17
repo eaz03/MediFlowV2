@@ -10,7 +10,7 @@ Before setting up MediFlow, ensure that the following are installed:
 - **[uv](https://docs.astral.sh/uv/getting-started/installation/)** (Python package and project manager; it installs the right Python version for you)  
 - **Git**  
 
-Additionally, the project requires **Tesseract OCR** to be installed. Follow the instructions below to install it from the [UB Mannheim Tesseract Repository](https://github.com/UB-Mannheim/tesseract/wiki).
+**Tesseract OCR** is optional for now: no code uses OCR yet (it's planned as FR-18). Install it only when that feature lands.
 
 ---
 
@@ -35,8 +35,8 @@ To add or remove a package, use `uv add <package>` / `uv remove <package>` (this
 
 ---
 
-### 3. Install Tesseract OCR  
-You need to install **Tesseract OCR** to enable the OCR functionality. Follow the steps below:  
+### 3. Install Tesseract OCR (optional, not used yet)  
+Only needed once OCR (FR-18) is implemented:  
 
 1. Visit the [UB Mannheim Tesseract Repository](https://github.com/UB-Mannheim/tesseract/wiki).  
 2. Download and install the **Tesseract executable** for your operating system.  
@@ -106,16 +106,28 @@ Logs are written to the console and to `logs/mediflow.log`. That folder is git-i
 
 ## **Usage**  
 - Upload OCT exam files from the web interface.  
-- Use the OCR functionality to extract data automatically.  
+- Patient data (ID, name, birth date, exam date, gender) is extracted automatically from the PDF's text.
 - Manage patients, exams, and results through the admin panel.
 
 ---
 
 ## **Troubleshooting**  
-- If you encounter issues with **Tesseract**, ensure it is properly installed and available in your system's PATH.
 - For dependency-related errors, try reinstalling the packages using:  
   ```bash
   uv sync --reinstall
   ```
 
 ---
+
+## **Contributing**
+- Enable the commit guard once per clone. It blocks committing PDFs, databases and spreadsheets, which may contain patient data:
+  ```bash
+  git config core.hooksPath .githooks
+  ```
+- Never commit real patient files. Use the fake fixtures under `tests/fixtures/`.
+- Design notes and requirement analyses live in [`docs/`](docs/).
+
+---
+
+## **Credits**
+MediFlow started as the *Proyecto Integrador I* course project ("MediFlow Exam Completion") by Esteban Alvarez Zuluaga, Juan Jose Jara Calle, Mateo Pineda Alvarez and Sara Zuluaga Trujillo.

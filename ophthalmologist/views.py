@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .forms import * # Importación de los formularios
+from .forms import *  # noqa: F403 (forms and models used by these views)
 from .forms import Patient, LoginForm
 from exam.models import Exam
 
@@ -46,13 +46,13 @@ def login_view(request):
             email = form.cleaned_data['email']
             password = form.cleaned_data['password']
 
-            # Autenticamos el usuario
+            # Authenticate the user
             user = authenticate(email=email, password=password)
 
             if user is not None:
                 auth_login(request, user)
 
-                return redirect('menu')  # Redirige al home o vista regular
+                return redirect('menu')  # Go to the main menu
             else:
                 return render(request, 'login.html', {'form': form, 'error_message': error_message})
     else:
@@ -97,7 +97,7 @@ def new_patient(request):
         if form.is_valid():
             form.save()
             messages.success(request, 'Patient created successfully!')
-            return redirect("menu") # Redirigir a una página de éxito
+            return redirect("menu")
         else:
             messages.error(request, 'Something went wrong. Please verify and try again.')
     else:
@@ -114,24 +114,10 @@ def automated_patient_extraction(request):
             patient_list = request.FILES.get('patient_list')
 
             add_excel_info(patient_list)
-#            df = pd.read_excel(patient_list)
-#
-#            df.columns = df.columns.str.strip()
-#            for index, row in df.iterrows():
-#                print(index)
-#                existing_patient = Patient.objects.filter(identification=row['Identificación']).exists()
-#                if not existing_patient:
-#                    patient = Patient(
-#                        name=row['Nombre del paciente'],
-#                        last_name="",
-#                        identification=row['Identificación'],
-#                        age=row['Edad'],
-#                        health_insurance=row['Entidad'])
-#                    patient.save()
         except Exception as e:
-            return render(request, 'automated_extraction.html', {'error': "Error al procesar el archivo"})
+            return render(request, 'automated_extraction.html', {'error': "The file could not be processed. Check that it is the Excel programming sheet and try again."})
 
-        return redirect("menu") # Redirigir a una página de éxito
+        return redirect("menu")
     else:
         return render(request, 'automated_extraction.html', {'error': ""})
 
@@ -213,7 +199,7 @@ def view_pdf(request, pk):
                 exam.is_analyzed = True
                 exam.analysis_date = datetime.now().date()
 
-                # Crear un PDF con el resultado del análisis
+                # Generate the report PDF with the analysis
                 pdf_path = f'media/results/{exam.exam_type}_{patient.name}_{patient.last_name}.pdf'
                 generate_analysis_pdf(exam, patient, pdf_path, patient.doctor)
 

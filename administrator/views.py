@@ -1,5 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .forms import * # Importación de los formularios
+from .forms import *  # noqa: F403 (forms and models used by these views)
 from .forms import *
 from exam.models import Exam
 from django.contrib import messages

@@ -17,7 +17,7 @@ class Patient(models.Model):
     last_name = models.CharField(max_length=50)
     identification = models.CharField(max_length=50, unique=True)
     email = models.EmailField(blank=True, null=True)
-    phone = models.CharField(max_length=10, blank=True, null=True) # CAMBIAR A LISTA DE TELEFONOS
+    phone = models.CharField(max_length=10, blank=True, null=True)  # TODO: support several phone numbers per patient
     age = models.IntegerField(blank=True, null=True)
     date_of_birth = models.DateField(null=True)
     gender = models.CharField(max_length=50)
