@@ -1,7 +1,6 @@
 from fpdf import FPDF
 import pypdfium2 as pdfium
 import os
-from ophthalmologist.models import Ophthalmologist
 
 def generate_analysis_pdf(exam, patient, output_file, doctor, logo="media/clinic_information/logo_clinica.png"):
     class PDF(FPDF):

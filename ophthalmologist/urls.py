@@ -11,7 +11,6 @@ urlpatterns = [
     path('login/', ophthalmologistViews.login_view, name='login'),
     path('register/', ophthalmologistViews.register_view, name='register'),
     path('logout/', ophthalmologistViews.logout_view, name='logout'),
-    path('search/', ophthalmologistViews.search, name="search"),
     path('about/', ophthalmologistViews.about, name="about"),
     path('tutorial/', ophthalmologistViews.tutorial, name="tutorial"),
     path('delete_patient/<int:patient_id>/', ophthalmologistViews.delete_patient, name='ophthalmologist_delete_patient'),

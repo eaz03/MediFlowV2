@@ -3,7 +3,6 @@ Exam service layer - handles exam creation, validation, and data extraction.
 Follows dependency inversion: extraction strategy is injected, not hardcoded.
 """
 from typing import Dict, Any, Optional, Tuple
-from django.db import transaction
 from django.core.files.uploadedfile import UploadedFile
 import logging
 

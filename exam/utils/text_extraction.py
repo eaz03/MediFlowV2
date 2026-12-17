@@ -1,4 +1,3 @@
-import os
 import pandas as pd
 import pdfplumber
 import io
@@ -80,19 +79,6 @@ def extract_multiple(files):
     return first_elements 
     #iterate through extracted data and where there is more than one value, compute levenshtein distance if very different, then add to list of errors
 
-def concatenate_pdf(files, output_path):
-    merger = PyPDF2.PdfMerger()
-
-    # Iterate through the PDF files
-    for file in files:
-        if file.name.lower().endswith('.pdf'):
-            merger.append(file)
-
-    # Save the output concatenated PDF
-    with open(output_path, "wb") as output_pdf:
-        merger.write(output_pdf)
-
-
 def concatenate_pdf_bytes(files):
     """Concatenate uploaded PDF files in memory and return bytes."""
     merger = PyPDF2.PdfMerger()
@@ -110,20 +96,6 @@ def concatenate_pdf_bytes(files):
     merger.close()
     output_stream.seek(0)
     return output_stream.read()
-
-def extract_folders(folders_path):
-    folders = [os.path.join(folders_path, folder) for folder in os.listdir(folders_path)]
-    print("folders",folders)
-    for folder in folders:
-        patient_exam_info = extract_multiple([os.path.join(folder, file) for file in os.listdir(folder)])
-        print(folder,patient_exam_info)
-        name_good = folder.split("/")[-1].capitalize() == (patient_exam_info["name"] + " " + patient_exam_info["last_name"])
-        print(folder,patient_exam_info, name_good)
-        #save_patient(patient_exam_info)
-        if name_good:
-            print(f"Patient {patient_exam_info['name']} {patient_exam_info['last_name']} has been saved")
-        else:
-            print(f"Patient {patient_exam_info['name']} {patient_exam_info['last_name']} has not been saved")
 
 def add_excel_info(file_content):
     df = pd.read_excel(io.BytesIO(file_content.read()))

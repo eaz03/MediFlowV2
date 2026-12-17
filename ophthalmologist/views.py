@@ -1,22 +1,18 @@
-from django.shortcuts import render, redirect, get_object_or_404, HttpResponse
+from django.shortcuts import render, redirect, get_object_or_404
 from .forms import * # Importación de los formularios
 from .forms import Patient, LoginForm
 from exam.models import Exam
 
 from ophthalmologist.models import Ophthalmologist
-from django.conf import settings
 from django.contrib import messages
-from .forms import UploadFileForm, AddPatientForm # Importación de los formularios
+from .forms import AddPatientForm
 from exam.utils.generate_analysis import generate_analysis_pdf
-import pandas as pd
 from datetime import datetime
 from django.contrib.auth import authenticate, login as auth_login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth import logout
-from django.contrib.auth.forms import PasswordChangeForm
 from django.core.paginator import Paginator
 from django.db import transaction
-import os
 
 from exam.utils.text_extraction import add_excel_info
 
@@ -94,27 +90,6 @@ def view_patients(request):
     page_patients = paginator_patients.get_page(page_number)
     return render(request, 'view_patients.html', {'files':files, 'patients': patients, 'searchPatient': searchPatient, 'page_patients': page_patients, 'doctors': doctors, 'selected_doctor_id': selected_doctor_id})
 
-def search(searchPatient, doctor):
-    if not doctor:
-        return Patient.objects.none()
-
-    if searchPatient:
-        try:
-            search_id = int(searchPatient)
-            patients = Patient.objects.filter(identification__icontains=str(search_id), doctor=doctor)
-        except ValueError:
-            patients = Patient.objects.filter(
-                name__icontains=searchPatient, doctor=doctor
-            )
-            if not patients.exists():
-                patients = Patient.objects.filter(
-                    last_name__icontains=searchPatient, doctor=doctor
-                )
-    else:
-        patients = Patient.objects.filter(doctor=doctor)
-
-    return patients
-
 @login_required
 def new_patient(request):
     if request.method == 'POST':
@@ -167,10 +142,7 @@ def next_exam(request):
         next_exam = next_exams.first()
         if next_exam:
             return redirect('view_pdf', pk=next_exam.id)
-        else:
-            return redirect('view_patients')
-    else:
-        return render(request, 'next_exam.html')
+    return redirect('view_patients')
 
 @login_required
 def view_pdf(request, pk):

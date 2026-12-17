@@ -5,23 +5,18 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.db import transaction
 
-from .forms import UploadExamForm
-from .models import Exam, Patient
+from .models import Exam
 from ophthalmologist.models import Ophthalmologist
 
 from exam.utils.generate_analysis import generate_analysis_pdf
 from exam.utils.text_extraction import extract_multiple, concatenate_pdf_bytes, add_excel_info
-from exam.utils.calculate_age import calculate_age
 from exam.utils.bulk_insertion_helpers import (
     process_folder_structure,
     save_extracted_patient,
-    save_extracted_exam,
-    get_new_exam_path,
     save_merged_exam_from_bytes,
 )
 from exam.services import ExamUploadService
 
-from PyPDF2 import PdfReader, PdfWriter
 import os
 import json
 from datetime import datetime
@@ -128,17 +123,6 @@ def new_exam(request):
     return render(request, 'new_exam.html')
 
 
-
-@login_required
-def multiple_exams(request):
-    if request.method == 'POST':
-        patient_list = request.FILES.get('patient_list')
-        if form.is_valid():
-            form.save()
-            return redirect("menu") # Redirigir a una página de éxito
-    else:
-        form = UploadExamForm()
-    return render(request, 'multiple_exams.html')
 
 @login_required
 def bulk_insertion(request):
@@ -257,15 +241,3 @@ def download(request, path):
         response = HttpResponse(fh.read(), content_type="application/pdf")
         response['Content-Disposition'] = 'inline; filename=' + os.path.basename(file_path)
         return response
-    
-def add_password_to_pdf(input_pdf, output_pdf, password):
-    reader = PdfReader(input_pdf)
-    writer = PdfWriter()
-
-    for page in reader.pages:
-        writer.add_page(page)
-
-    writer.encrypt(user_password=password)
-
-    with open(output_pdf, 'wb') as output_file:
-        writer.write(output_file)
