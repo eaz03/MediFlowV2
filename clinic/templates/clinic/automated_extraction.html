@@ -36,7 +36,20 @@
     {% block content %}
     <div class="container my-4 d-flex flex-column align-items-center">
         <h1 class="h3 mb-4 text-center">Add patients automatically</h1>
-        <h3 style="color: red;">{{ error }}</h3>
+        {% if error %}<h3 style="color: red;">{{ error }}</h3>{% endif %}
+        {% if result %}
+        <div class="import-result">
+            <strong>Import finished: {{ result.created }} patient(s) created, {{ result.updated }} updated.</strong>
+            {% if result.problems %}
+            <p>{{ result.problems|length }} row(s) were skipped:</p>
+            <ul>
+                {% for problem in result.problems %}
+                <li>{{ problem.item }}: {{ problem.error }}. {{ problem.hint }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endif %}
         <p>Upload a CSV or Excel file with the list of patients to automatically add them to the system in the following format.</p>
         <table class="table">
             <thead>
@@ -61,7 +74,7 @@
             <form method="post" enctype="multipart/form-data" action="/patient-extraction/">
                 {% csrf_token %}
                 <label for="patient_list">Upload CSV/Excel File:</label>
-                <input type="file" id="patient_list" name="patient_list" accept=".csv, .xls, .xlsx" required>
+                <input type="file" id="patient_list" name="patient_list" accept=".xlsx,.csv" required>
                 <button type="submit" class="btn btn-upload btn-primary mt-3">Upload Datasheet</button>
             </form>
         </div>

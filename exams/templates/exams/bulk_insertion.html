@@ -4,7 +4,7 @@
 {% block styles %}
 <link rel="stylesheet" href="{% static 'exams/bulk_exam.css' %}">
 <link rel="stylesheet" href="{% static 'css/back_button.css' %}">
-<link rel="stylesheet" href="{% static 'css/modal.css' %}">
+<script src="{% static 'exams/bulk_insertion.js' %}" defer></script>
 {% endblock %}
 
 {% block title %}Upload Multiple New Exams{% endblock %}
@@ -21,189 +21,44 @@
 {% endblock %}
 
 {% block content %}
-<div class="container">
+<div class="container" id="bulk-insertion"
+     data-sheet-url="{% url 'bulk_insertion_sheet' %}"
+     data-folder-url="{% url 'bulk_insertion_folder' %}">
+    {% csrf_token %}
     <h1>Upload Multiple Exams</h1>
-    <p>Upload a folder where each subfolder has a patient with their exams in PDF format.</p>
-    <div id="bulkUploadFeedback" class="messages" style="display:none;"></div>
-    
+    <p>Select the folder that contains one subfolder per patient, each with that patient's exam PDFs.
+       The patient is identified by the ID printed in the PDFs.</p>
+
     <div class="form-container">
-        <form id="add-exams" method="post" action="bulk-insertion" enctype="multipart/form-data">
-            {% csrf_token %}
-            
-            <!-- Upload Area for folder (drag and drop) -->
-            <div class="upload-area" id="uploadAreaFolders">
-                <label for="examFolders">Drag and drop your folder here, or click to select folders</label>
-                <input class="custom-file-input" type="file" id="examFolders" name="examFolders" webkitdirectory multiple required>
-                <div id="fileNameFolder" class="file-name"></div>
-            </div>
-    
-            <h1>And</h1>
-            <p>Select CSV with programming.</p>
-    
-            <!-- Upload Area for CSV file -->
-            <div class="upload-area" id="uploadAreaCSV">
-                <label for="patientCSV">Drag and drop your file here, or click to select files</label>
-                <input class="custom-file-input" type="file" id="patientCSV" name="patientCSV" accept=".xlsx, .xls" multiple required>
-                <div id="fileNameCSV" class="file-name"></div>
-            </div>
-    
-            <!-- Submit Button -->
-            <button type="submit" name="new_exams" class="upload-btn" id="uploadBtn" disabled>Upload</button>
-        </form>
+        <div class="upload-area" id="folderArea" role="button" tabindex="0">
+            <label>Drag and drop the exams folder here, or click to select it</label>
+            <input type="file" id="folderInput" webkitdirectory multiple hidden>
+            <div id="folderSummary" class="file-name"></div>
+        </div>
+
+        <h1>And</h1>
+        <p>Select the Excel programming sheet (.xlsx).</p>
+
+        <div class="upload-area" id="sheetArea" role="button" tabindex="0">
+            <label>Drag and drop the sheet here, or click to select it</label>
+            <input type="file" id="sheetInput" accept=".xlsx,.csv" hidden>
+            <div id="sheetSummary" class="file-name"></div>
+        </div>
+        <div id="sheetMessage" class="bulk-feedback" hidden></div>
+
+        <button type="button" class="upload-btn" id="uploadButton" disabled>Upload</button>
     </div>
+
+    <div id="pageMessage" class="bulk-feedback" role="status" aria-live="polite" hidden></div>
+
+    <section id="results" class="bulk-results" hidden>
+        <h2>Patient folders</h2>
+        <table>
+            <thead>
+                <tr><th>Folder</th><th>PDFs</th><th>Status</th><th>Details</th><th></th></tr>
+            </thead>
+            <tbody id="resultRows"></tbody>
+        </table>
+    </section>
 </div>
-    
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const uploadAreaFolders = document.getElementById('uploadAreaFolders');
-        const fileInputFolders = document.getElementById('examFolders');
-        const fileNameDisplayFolder = document.getElementById('fileNameFolder');
-        
-        const uploadAreaCSV = document.getElementById('uploadAreaCSV');
-        const fileInputCSV = document.getElementById('patientCSV');
-        const fileNameDisplayCSV = document.getElementById('fileNameCSV');
-        
-        const uploadForm = document.getElementById('add-exams');
-        const uploadBtn = document.getElementById('uploadBtn');
-    
-        uploadAreaFolders.addEventListener('click', function() {
-            fileInputFolders.click();
-        });
-    
-        uploadAreaFolders.addEventListener('dragover', function(event) {
-            event.preventDefault();
-            uploadAreaFolders.classList.add('dragover');
-        });
-    
-        uploadAreaFolders.addEventListener('dragleave', function() {
-            uploadAreaFolders.classList.remove('dragover');
-        });
-    
-        uploadAreaFolders.addEventListener('drop', function(event) {
-            event.preventDefault();
-            uploadAreaFolders.classList.remove('dragover');
-            
-            const files = event.dataTransfer.files;
-            fileInputFolders.files = files;
-            handleFileSelection(files, fileNameDisplayFolder);
-        });
-    
-        fileInputFolders.addEventListener('change', function() {
-            const files = fileInputFolders.files;
-            handleFileSelection(files, fileNameDisplayFolder);
-        });
-    
-        uploadAreaCSV.addEventListener('click', function() {
-            fileInputCSV.click();
-        });
-    
-        uploadAreaCSV.addEventListener('dragover', function(event) {
-            event.preventDefault();
-            uploadAreaCSV.classList.add('dragover');
-        });
-    
-        uploadAreaCSV.addEventListener('dragleave', function() {
-            uploadAreaCSV.classList.remove('dragover');
-        });
-    
-        uploadAreaCSV.addEventListener('drop', function(event) {
-            event.preventDefault();
-            uploadAreaCSV.classList.remove('dragover');
-            
-            const files = event.dataTransfer.files;
-            fileInputCSV.files = files;
-            handleFileSelection(files, fileNameDisplayCSV);
-        });
-    
-        fileInputCSV.addEventListener('change', function() {
-            const files = fileInputCSV.files;
-            handleFileSelection(files, fileNameDisplayCSV);
-        });
-    
-        function handleFileSelection(files, displayElement) {
-            if (files.length > 0) {
-                const fileName = files[0].name;
-                displayElement.textContent = `Selected file: ${fileName}`;
-                uploadBtn.disabled = false;
-            } else {
-                displayElement.textContent = '';
-                uploadBtn.disabled = true;
-            }
-        }
-
-        uploadForm.addEventListener('submit', function(event) {
-            if (fileInputFolders.files.length === 0 && fileInputCSV.files.length === 0) {
-                event.preventDefault();
-                alert('Please select a folder or CSV file to upload!');
-            }
-    
-            event.preventDefault();
-            var form = document.getElementById('add-exams');
-            const form_data = new FormData(form);
-    
-            const filesFolders = form_data.getAll('examFolders');
-            let folderStructure = [];
-            for (let file of filesFolders) {
-                folderStructure.push({name: file.name, path: file.webkitRelativePath, size: file.size});
-            }
-
-            const filesCSV = form_data.getAll('patientCSV');
-            let csvFileNames = filesCSV.map(file => file.name);
-    
-            console.log("Folder structure:", folderStructure);
-            console.log("CSV files:", csvFileNames);
-    
-            form_data.append('folderStructure', JSON.stringify(folderStructure));
-            form_data.append('csvFiles', JSON.stringify(csvFileNames));
-    
-            fetch(form.action, {
-                method: 'POST',
-                body: form_data,
-                headers: {
-                'X-CSRFToken': '{{ csrf_token }}'
-                    }
-                })
-                .then(response => response.json())
-                .then(data => {
-                const feedback = document.getElementById('bulkUploadFeedback');
-                if (data.status === 'success') {
-                    if (data.summary) {
-                        feedback.style.display = 'block';
-                        feedback.innerHTML = '<div class="alert alert-success"><strong>Bulk upload completed.</strong><br>' +
-                            `Folders processed: ${data.summary.processed_folders || 0}. ` +
-                            `Records created: ${data.summary.created_records || 0}.` +
-                            '</div>';
-                    }
-                    window.location.href = data.redirect_url;
-                    return;
-                }
-
-                if (data.status === 'partial_success' && Array.isArray(data.failed_patients) && data.failed_patients.length > 0) {
-                    feedback.style.display = 'block';
-                    const summary = data.summary || {};
-                    feedback.innerHTML = '<div class="alert alert-warning"><strong>Bulk upload finished with warnings.</strong><br>' +
-                        `Folders processed: ${summary.processed_folders || 0}. ` +
-                        `Records created: ${summary.created_records || 0}. ` +
-                        `Folders failed: ${summary.failed_folders || data.failed_patients.length}.` +
-                        '<ul>' +
-                        data.failed_patients.map(item => {
-                            const folder = item.folder || 'unknown folder';
-                            const stage = item.stage ? `${item.stage}: ` : '';
-                            const error = item.error || 'patient data could not be saved';
-                            const hint = item.hint ? ` <em>${item.hint}</em>` : '';
-                            return `<li><strong>${folder}</strong> - ${stage}${error}.${hint}</li>`;
-                        }).join('') +
-                        '</ul></div>';
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                    return;
-                }
-
-                feedback.style.display = 'block';
-                feedback.innerHTML = '<div class="alert alert-danger"><strong>Upload failed.</strong> The server could not process the batch. Please check the folder structure and spreadsheet, then try again.</div>';
-                })
-                .catch(error =>console.error('Error:', error));
-            });
-    });
-</script>
-
 {% endblock %}

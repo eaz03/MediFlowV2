@@ -8,12 +8,14 @@ R5 merges them; these tests must keep passing against the merged one.
 """
 
 import datetime
+import io
 import logging
 
 from django.test import SimpleTestCase
+from PyPDF2 import PdfReader
 
 from exams.services.regex_text_extractor import RegexTextExtractor
-from exams.services.bulk_text_extraction import extract_multiple, text_extraction
+from exams.services.bulk_text_extraction import merge_pdfs, text_extraction
 from tests.fixtures import fake_pdfs
 from tests.fixtures.fake_pdfs import ANA, BETO
 
@@ -86,18 +88,9 @@ class ExtractionTest(SimpleTestCase):
         with self.assertRaises(Exception):
             text_extraction(fake_pdfs.corrupt_pdf())
 
-    def test_extract_multiple_combines_a_folder(self) -> None:
-        files = [
-            fake_pdfs.as_upload(fake_pdfs.english_exam_pdf(), 'a.pdf'),
-            fake_pdfs.as_upload(fake_pdfs.no_id_exam_pdf(), 'b.pdf'),
-        ]
-        result = extract_multiple(files)
-        self.assertEqual(result['id'], ANA['id'])
-        self.assertEqual(result['exam_date'], datetime.date(2024, 1, 10))
-
-    def test_extract_multiple_ignores_non_pdf_names(self) -> None:
-        files = [
-            fake_pdfs.as_upload(fake_pdfs.english_exam_pdf(BETO), 'b.pdf'),
-            fake_pdfs.as_upload(b'notes', 'notes.txt'),
-        ]
-        self.assertEqual(extract_multiple(files)['id'], BETO['id'])
+    def test_merge_pdfs_keeps_every_page_in_order(self) -> None:
+        merged = merge_pdfs([fake_pdfs.english_exam_pdf(ANA), fake_pdfs.spanish_exam_pdf(BETO)])
+        pages = PdfReader(io.BytesIO(merged)).pages
+        self.assertEqual(len(pages), 2)
+        self.assertIn(ANA['id'], pages[0].extract_text())
+        self.assertIn(BETO['id'], pages[1].extract_text())

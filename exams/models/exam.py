@@ -16,10 +16,11 @@ class Exam(models.Model):
     - is_validated: bool - Whether the uploaded data was confirmed (single upload step 2)
     - apparatus: str - Device used (max 50 chars, optional)
     - exam_type: str - Exam type / preset key (max 50 chars, optional)
+    - file_hash: str - SHA-256 of the imported file, to detect re-uploads (bulk insertion; empty otherwise)
     """
 
     FILLABLE = ['patient', 'exam_date', 'analysis_date', 'file', 'result_analysis', 'is_analyzed',
-                'is_validated', 'apparatus', 'exam_type']
+                'is_validated', 'apparatus', 'exam_type', 'file_hash']
 
     id = models.AutoField(primary_key=True)
     exam_date = models.DateField(null=True, blank=True)
@@ -30,6 +31,7 @@ class Exam(models.Model):
     is_validated = models.BooleanField(default=False)
     apparatus = models.CharField(max_length=50, blank=True, null=True)
     exam_type = models.CharField(max_length=50, blank=True, null=True)
+    file_hash = models.CharField(max_length=64, blank=True, default='', db_index=True)
 
     patient = models.ForeignKey(Patient, on_delete=models.CASCADE)
 

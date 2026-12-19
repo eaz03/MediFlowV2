@@ -1,32 +1,42 @@
-"""Creates or updates patients from the Excel programming sheet."""
+"""Creates or updates patients from the Excel programming sheet (the "patient extraction" page)."""
 
+import logging
 
-import io
-
-import pandas as pd
+from django.db import transaction
 
 from clinic.models import Patient
+from clinic.services.programming_sheet import read_programming_sheet
+
+logger = logging.getLogger(__name__)
 
 
-def add_excel_info(file_content):
-    df = pd.read_excel(io.BytesIO(file_content.read()))
-    df.columns = df.columns.str.strip()
-    for index, row in df.iterrows():
+def add_excel_info(file) -> dict:
+    """
+    Import every valid row. Returns {'created', 'updated', 'problems'}.
 
-        identification=row['Identificación'].split('-')[1].strip()
-        health_insurance=row['Entidad'].strip()
-        
-        existing_patient = Patient.objects.filter(identification=identification).exists()
-
-        if not existing_patient:
-            name=row['Nombre del paciente']
-            print(name)
-            print(name.strip("()").split(" "))
-            last_name=""
-            age=row['Edad']
-            patient = Patient(name=name, last_name=last_name, identification=identification, age=age, health_insurance=health_insurance)
-            patient.save()
-        else:
-            patient = Patient.objects.filter(identification=identification).first()
-            patient.health_insurance = health_insurance
-            patient.save()
+    New patients get the sheet's full name in `name` (the sheet doesn't separate
+    last names). Existing patients only get their health insurance and empty
+    fields updated. Raises ProgrammingSheetError if the file can't be read.
+    """
+    rows, problems = read_programming_sheet(file)
+    created = updated = 0
+    for row in rows.values():
+        try:
+            with transaction.atomic():
+                patient = Patient.objects.filter(identification=row.identification).first()
+                if patient is None:
+                    Patient.objects.create(name=row.full_name, last_name='', identification=row.identification,
+                                           age=row.age, health_insurance=row.health_insurance)
+                    created += 1
+                    continue
+                if row.health_insurance:
+                    patient.health_insurance = row.health_insurance
+                if patient.age is None and row.age is not None:
+                    patient.age = row.age
+                patient.save()
+                updated += 1
+        except Exception as error:
+            logger.warning('Sheet row %d could not be saved: %s', row.row_number, error, exc_info=True)
+            problems.append({'item': f'Row {row.row_number}', 'stage': 'save', 'error': str(error),
+                             'hint': 'Check this row and try again.'})
+    return {'created': created, 'updated': updated, 'problems': problems}

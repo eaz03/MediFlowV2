@@ -1,4 +1,4 @@
-"""Text extraction used by bulk insertion. Duplicates RegexTextExtractor; R5 merges them."""
+"""Text extraction and PDF merging used by bulk insertion. Extraction duplicates RegexTextExtractor; R5 merges them."""
 
 
 import datetime
@@ -12,7 +12,7 @@ import PyPDF2
 def text_extraction(file_content):
     with pdfplumber.open(io.BytesIO(file_content)) as pdf:
         first_page = pdf.pages[0]
-        text = first_page.extract_text()
+        text = first_page.extract_text() or ''  # pages without a text layer (scans)
 
         id = re.search("(?:(?<=ID:)|(?<=ID de paciente))\\s?[0-9]+", text)
         name = re.search("(?<=Name:)\\s?.* .*, \\w+|(?<=Nombre:)\\s?.* .*, .*?(?=OD|OS)|([A-Za-záéíóúüñ ]+),\\s+([A-Za-záéíóúüñ ]+)(?=\\s+Paciente)", text)
@@ -56,46 +56,12 @@ def text_extraction(file_content):
         }
 
 
-def extract_multiple(files):
-    extracted_data = {"id":set(), "name":set(), "last_name":set(), "birthdate":set(), "exam_date":set(), "gender":set()}
-    for file in files:
-        if file.name.lower().endswith('.pdf'):
-            file_data = text_extraction(file.read())
-            #print(file_data)
-
-            extracted_data["id"].add(file_data["id"]) if file_data["id"] != '' else None
-            extracted_data["name"].add(file_data["name"]) if file_data["name"] != '' else None
-            extracted_data["last_name"].add(file_data["last_name"]) if file_data["last_name"] != '' else None
-            extracted_data["birthdate"].add(file_data["birthdate"]) if file_data["birthdate"] != '' else None
-            extracted_data["exam_date"].add(file_data["exam_date"]) if file_data["exam_date"] != '' else None
-            extracted_data["gender"].add(file_data["gender"]) if file_data["gender"] != '' else None
-        
-    #print(extracted_data)
-    for key, value in extracted_data.items():
-        if len(value) > 1:
-            print(f"Error: {key} has more than one value")
-            for val in value:
-                print(val)
-    
-    first_elements = {key: next(iter(value)) for key, value in extracted_data.items() if value}
-    #print(first_elements)
-    return first_elements
-
-
-def concatenate_pdf_bytes(files):
-    """Concatenate uploaded PDF files in memory and return bytes."""
+def merge_pdfs(contents: list[bytes]) -> bytes:
+    """Concatenate PDF files, in the given order, into one PDF."""
     merger = PyPDF2.PdfMerger()
-    for file in files:
-        if hasattr(file, 'read') and file.name.lower().endswith('.pdf'):
-            # Ensure file pointer at start
-            try:
-                file.seek(0)
-            except Exception:
-                pass
-            merger.append(file)
-
-    output_stream = io.BytesIO()
-    merger.write(output_stream)
+    for content in contents:
+        merger.append(io.BytesIO(content))
+    output = io.BytesIO()
+    merger.write(output)
     merger.close()
-    output_stream.seek(0)
-    return output_stream.read()
+    return output.getvalue()
