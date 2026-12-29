@@ -33,8 +33,9 @@ from clinic.services.sheet_row import SheetRow
 from clinic.utils.calculate_age import calculate_age
 from clinic.utils.names import names_match
 from exams.models import Exam
-from exams.services.bulk_text_extraction import merge_pdfs, text_extraction
 from exams.services.folder_import_error import FolderImportError
+from exams.services.pdf_merge import merge_pdfs
+from exams.services.regex_text_extractor import RegexTextExtractor
 
 logger = logging.getLogger(__name__)
 
@@ -74,6 +75,7 @@ def import_patient_folder(folder: str, files: list[UploadedFile], sheet_rows: di
 
 def _read_pdfs(files: list[UploadedFile], warnings: list[str]) -> list[dict]:
     """Read every PDF: [{name, content, data}]. A damaged PDF fails the folder."""
+    extractor = RegexTextExtractor()
     readings = []
     for file in files:
         if not file.name.lower().endswith('.pdf'):
@@ -81,11 +83,12 @@ def _read_pdfs(files: list[UploadedFile], warnings: list[str]) -> list[dict]:
             continue
         content = file.read()
         try:
-            data = text_extraction(content)
+            data = extractor.extract(content, file.name)
         except Exception as error:
             logger.warning('Bulk insertion: %s could not be read: %s', file.name, error)
             raise FolderImportError('read', f'{file.name} could not be read as a PDF',
                                     'Open it to check it is not damaged; re-export it or remove it from the folder.')
+        warnings.extend(data['warnings'])
         readings.append({'name': file.name, 'content': content, 'data': data})
     if not readings:
         raise FolderImportError('read', 'The folder has no PDF files', 'Add the exam PDFs to this folder.')

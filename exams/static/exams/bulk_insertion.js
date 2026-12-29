@@ -133,6 +133,22 @@ async function readIntoMemory(file) {
     return new Blob([await file.arrayBuffer()], {type: file.type});
 }
 
+/** The files the browser cannot open: [{folder, name, error}]. Reads one byte of each, 20 at a time. */
+async function findUnreadable(folders) {
+    const files = folders.flatMap(folder => folder.files.map(file => ({folder: folder.label, file})));
+    const unreadable = [];
+    for (let start = 0; start < files.length; start += 20) {
+        await Promise.all(files.slice(start, start + 20).map(async ({folder, file}) => {
+            try {
+                await file.slice(0, 1).arrayBuffer();
+            } catch (error) {
+                unreadable.push({folder, name: file.name, error: error.name});
+            }
+        }));
+    }
+    return unreadable;
+}
+
 async function importFolder(config, folder, sheetToken) {
     const data = new FormData();
     data.append('sheet_token', sheetToken);
@@ -299,6 +315,18 @@ function initBulkInsertion(page) {
         }
         renderTable();
         refreshButton();
+        warnUnreadable(folders);
+    }
+
+    /** Tell the user now, not after the upload, which files cannot be read. */
+    async function warnUnreadable(folders) {
+        const unreadable = await findUnreadable(folders);
+        // Skip if nothing is wrong, or the user moved on (another folder, or already uploading).
+        if (!unreadable.length || state.folders !== folders || state.running) return;
+        const lines = unreadable.map(({folder, name}) => `${folder}: ${name}`);
+        const hints = new Set(unreadable.map(({error}) => READ_HINTS[error] || READ_HINTS.NotReadableError));
+        showMessage(el.pageMessage, 'warning',
+            `${unreadable.length} file(s) cannot be read, so their patient folders will fail:`, [...lines, ...hints]);
     }
 
     function renderTable() {

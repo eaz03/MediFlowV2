@@ -10,11 +10,8 @@ from unittest import expectedFailure
 from django.test import Client
 from django.urls import reverse
 
-from exams.services.regex_text_extractor import RegexTextExtractor
-from exams.services.bulk_text_extraction import text_extraction
 from clinic.models import Patient
 from tests.base_test_case import BaseTestCase
-from tests.fixtures import fake_pdfs
 
 
 class KnownBugsTest(BaseTestCase):
@@ -30,14 +27,6 @@ class KnownBugsTest(BaseTestCase):
         html = self.client.get(reverse('view_patients')).content.decode()
         # Header row + one row per exam. Today both exams share the patient's row.
         self.assertEqual(html.count('<tr'), 3)
-
-    # --- Bug 3: two extractors drift apart ---
-
-    @expectedFailure
-    def test_extractors_agree_on_pdf_without_text(self) -> None:
-        single = RegexTextExtractor().extract(fake_pdfs.no_text_pdf())
-        bulk = text_extraction(fake_pdfs.no_text_pdf())
-        self.assertEqual(single, bulk)  # single uses None for missing dates, bulk uses ''
 
     # --- Bug 8: login protection ---
 

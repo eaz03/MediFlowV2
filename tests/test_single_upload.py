@@ -60,6 +60,12 @@ class SingleUploadTest(BaseTestCase):
         self.upload(fake_pdfs.spanish_exam_pdf())
         self.assertEqual(Patient.objects.get().identification, ANA['id'])
 
+    def test_step1_warns_when_the_file_name_contradicts_the_pdf(self) -> None:
+        name = fake_pdfs.CARLA_FILENAME.replace('19580728', '19600101')
+        response = self.upload(fake_pdfs.cirrus_exam_pdf(), name)
+        self.assertContains(response, 'the file name has date of birth 1960-01-01')
+        self.assertEqual(str(Patient.objects.get().date_of_birth), '1958-07-28')
+
     def test_step2_validates_and_saves_edits(self) -> None:
         self.upload(fake_pdfs.english_exam_pdf())
         exam = Exam.objects.get()

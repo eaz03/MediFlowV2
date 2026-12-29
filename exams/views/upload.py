@@ -38,6 +38,9 @@ def new_exam(request):
                 messages.error(request, response_data.get('error', 'Failed to process file'))
                 return redirect('new_exam')
 
+            for warning in response_data['extracted_data'].get('warnings', []):
+                messages.warning(request, warning)
+
             # Render form with extracted data
             exam = Exam.objects.get(id=response_data['exam_id'])
             return render(request, 'exams/exam_form_valid.html', {

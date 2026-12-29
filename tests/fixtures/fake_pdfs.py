@@ -66,6 +66,44 @@ def spanish_exam_pdf(patient: dict = ANA) -> bytes:
     ])
 
 
+# Cirrus exports (the clinic's device). Dates are month-first; Carla's exam is on 4 September.
+CARLA = {
+    'id': '900000003',
+    'first_name': 'CARLA MARIA DEL ROSARIO',
+    'last_name': 'SUPUESTA MODELO',
+}
+CARLA_FILENAME = ('SUPUESTA MODELO_CARLA MARIA DEL ROSARIO__900000003_19580728_Female_'
+                  'Macular Cube 512x128_20260904135743_OU_Ganglion Cell OU Analysis_20260906140107.pdf')
+CARLA_SHORT_FILENAME = ('SUPUESTA MODELO_CARLA MARIA DEL ROSARIO__900000003_OU_'
+                        'Macular Thickness OU Analysis_20260906140016.pdf')
+
+CIRRUS_DETAILS = [
+    'ID: 900000003 Exam Date: 9/4/2026 9/4/2026 CZMI',
+    'DOB: 7/28/1958 Exam Time: 1:57 PM 1:58 PM',
+    'Gender: Female Serial Number: 5000-12345 5000-12345',
+]
+
+
+def cirrus_exam_pdf(details: list[str] = CIRRUS_DETAILS) -> bytes:
+    """Cirrus layout with the name on the label's line."""
+    return build_pdf(['Name: SUPUESTA MODELO, CARLA MARIA DEL ROSARIO OD OS', *details])
+
+
+def cirrus_long_name_pdf() -> bytes:
+    """Cirrus layout with a long name printed above and below its label."""
+    return build_pdf(['SUPUESTA MODELO, CARLA MARIA DEL', 'Name: OD OS', 'ROSARIO', *CIRRUS_DETAILS])
+
+
+def cirrus_wellness_pdf(name: str = 'SUPUESTA MODELO, CARLA MARIA DEL ROSARIO') -> bytes:
+    """Cirrus "Wellness Exam" page: no name, exam date or gender labels."""
+    return build_pdf([
+        'ID:900000003',
+        'Wellness Exam',
+        f'{name} DOB:7/28/1958',
+        'SS: 10/10 9/4/2026 1:58 PM Macular Cube 512x128 9/4/2026 1:58 PM SS: 9/10 CZMI',
+    ])
+
+
 def no_id_exam_pdf(patient: dict = ANA) -> bytes:
     """English exam PDF without the patient ID line."""
     return build_pdf([

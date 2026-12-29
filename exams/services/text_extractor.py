@@ -38,7 +38,7 @@ class TextExtractor:
         try:
             file_content = uploaded_file.read()
             uploaded_file.seek(0)  # Reset file pointer for potential re-reads
-            return self.strategy.extract(file_content)
+            return self.strategy.extract(file_content, uploaded_file.name)
         except Exception as e:
             logger.error(f"Text extraction failed: {str(e)}", exc_info=True)
             return self._empty_result()
@@ -52,4 +52,5 @@ class TextExtractor:
             'birthdate': None,
             'exam_date': None,
             'gender': '',
+            'warnings': [],
         }

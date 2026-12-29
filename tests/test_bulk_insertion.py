@@ -124,6 +124,24 @@ class BulkInsertionTest(BaseTestCase):
         self.assertEqual(existing.gender, 'Female')              # empty field filled
         self.assertEqual(existing.health_insurance, 'EPS Ficticia')  # current sheet wins
 
+    def test_cirrus_exports_are_read_completely(self) -> None:
+        result = self.import_folder('CARLA MARIA DEL ROSARIO SUPUESTA MODELO', [
+            (fake_pdfs.CARLA_FILENAME, fake_pdfs.cirrus_long_name_pdf()),
+            (fake_pdfs.CARLA_SHORT_FILENAME, fake_pdfs.cirrus_exam_pdf()),
+            ('wellness.pdf', fake_pdfs.cirrus_wellness_pdf('SUPUESTA MODELO, CARLA MARIA DEL ROS...'))])
+        self.assertEqual(result['status'], 'saved', result)
+        self.assertEqual(len(result['warnings']), 1, result['warnings'])  # only: not in the sheet
+        exam = Exam.objects.get()
+        self.assertEqual(str(exam.exam_date), '2026-09-04')
+        self.assertEqual(str(exam.patient.date_of_birth), '1958-07-28')
+        self.assertEqual(exam.patient.full_name(), 'Carla Maria del Rosario Supuesta Modelo')
+
+    def test_file_name_contradiction_is_warned(self) -> None:
+        name = fake_pdfs.CARLA_FILENAME.replace('900000003', '900000009')
+        result = self.import_folder('CARLA SUPUESTA', [(name, fake_pdfs.cirrus_exam_pdf())])
+        self.assertEqual(result['patient_id'], '900000003')  # the printed ID wins
+        self.assertIn('the file name has ID 900000009', ' '.join(result['warnings']))
+
     # ---------- merge problems ----------
 
     def test_pdfs_of_different_patients_fail_the_folder(self) -> None:
