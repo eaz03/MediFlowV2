@@ -71,7 +71,7 @@
         </table>
 
         <div class="form-wrapper">
-            <form method="post" enctype="multipart/form-data" action="/patient-extraction/">
+            <form method="post" enctype="multipart/form-data" action="{% url 'clinic:import_patients' %}">
                 {% csrf_token %}
                 <label for="patient_list">Upload CSV/Excel File:</label>
                 <input type="file" id="patient_list" name="patient_list" accept=".xlsx,.csv" required>

@@ -2,8 +2,8 @@ from django.urls import path
 
 from dashboard import views
 
+app_name = 'dashboard'
 
-# Paths and names are unchanged from before R1; R8 reorganizes them.
 urlpatterns = [
     path('', views.menu, name='menu'),
     path('about/', views.about, name='about'),

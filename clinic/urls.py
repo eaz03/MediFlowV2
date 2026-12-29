@@ -2,17 +2,16 @@ from django.urls import path
 
 from clinic import views
 
+app_name = 'clinic'
 
-# Paths and names are unchanged from before R1; R8 reorganizes them.
 urlpatterns = [
-    path('patient-panel', views.view_patients, name='view_patients'),
-    path('new-patient/', views.new_patient, name='new_patient'),
-    path('patient-extraction/', views.automated_patient_extraction, name='patient_extraction'),
-    path('delete_patient/<int:patient_id>/', views.delete_patient, name='ophthalmologist_delete_patient'),
-    path('administrator/', views.administrator, name='administrator'),
-    path('administrator/new-ophthalmologist/', views.new_ophthalmologist, name='new_ophthalmologist'),
-    path('administrator/delete-ophthalmologist/<str:medical_license>/', views.delete_ophthalmologist, name='delete_ophthalmologist'),
-    path('administrator/delete-patient/<str:identification>/', views.admin_delete_patient, name='delete_patient'),
-    path('administrator/edit-ophthalmologist/<str:medical_license>/', views.edit_ophthalmologist, name='edit_ophthalmologist'),
-    path('administrator/edit-patient/<str:identification>/', views.edit_patient, name='edit_patient'),
+    path('patients/', views.view_patients, name='patient_list'),
+    path('patients/new/', views.new_patient, name='new_patient'),
+    path('patients/import/', views.automated_patient_extraction, name='import_patients'),
+    path('patients/<int:pk>/edit/', views.edit_patient, name='edit_patient'),
+    path('patients/<int:pk>/delete/', views.delete_patient, name='delete_patient'),
+    path('doctors/new/', views.new_ophthalmologist, name='new_doctor'),
+    path('doctors/<int:pk>/edit/', views.edit_ophthalmologist, name='edit_doctor'),
+    path('doctors/<int:pk>/delete/', views.delete_ophthalmologist, name='delete_doctor'),
+    path('admin-panel/', views.administrator, name='admin_panel'),
 ]

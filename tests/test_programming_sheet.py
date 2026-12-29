@@ -71,14 +71,14 @@ class ProgrammingSheetTest(BaseTestCase):
 
     def test_import_page_imports_good_rows_and_lists_bad_ones(self) -> None:
         sheet = fake_excel.build_sheet(fake_excel.valid_rows() + [['CC - ', 'SIN NUMERO', 30, 'EPS']])
-        response = self.client.post(reverse('patient_extraction'),
+        response = self.client.post(reverse('clinic:import_patients'),
                                     {'patient_list': fake_excel.as_upload(sheet)})
         self.assertContains(response, '2 patient(s) created')
         self.assertContains(response, 'Row 4')
         self.assertEqual(Patient.objects.count(), 2)
 
     def test_import_page_reports_unreadable_file(self) -> None:
-        response = self.client.post(reverse('patient_extraction'),
+        response = self.client.post(reverse('clinic:import_patients'),
                                     {'patient_list': fake_excel.as_upload(b'nope')})
         self.assertContains(response, 'could not be opened')
         self.assertFalse(Patient.objects.exists())

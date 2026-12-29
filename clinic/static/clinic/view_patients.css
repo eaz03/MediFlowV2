@@ -81,6 +81,7 @@ main{
     display: flex;
     flex-direction: column;
     margin-top: 60px;
+    max-width: 100%;
     border-radius: 20px;
     box-shadow: 10px 10px 20px rgba(0, 0, 0, 0.30);
     border: 1px solid rgb(197, 197, 197);
@@ -103,23 +104,41 @@ thead{
 
 th{
     height: 40px;
-    width: 200px;
-    padding: 5px;
+    padding: 5px 15px;
 }
 
 td{
     background-color: #E7F0F8;
     height: 40px;
-    padding: 5px;
+    padding: 5px 15px;
     text-align: center;
 }
 
-tr:nth-child(odd) td {
-    background-color: #E7F0F8;
+/* Stripes alternate per patient (one tbody each), not per exam row. */
+tbody:nth-of-type(even) td {
+    background-color: #D3E2F2;
 }
 
-tr:nth-child(even) td {
-    background-color: #D3E2F2;
+tbody tr:not(:first-child) td {
+    border-top: 1px solid #b9cfe8;
+}
+
+.table-scroll{
+    overflow-x: auto;
+}
+
+.exam-date{
+    white-space: nowrap;
+}
+
+.no-exam{
+    color: #5c6675;
+}
+
+.pdf-link{
+    display: inline-flex;
+    align-items: center;
+    height: auto;
 }
 
 .pdf-icon{
@@ -153,12 +172,14 @@ tr:nth-child(even) td {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 5px 10px;
 }
 
 .actions a{
-    display: flex;
-    height: 100%;
+    box-sizing: border-box;
+    display: inline-flex;
     justify-content: center;
     align-items: center;
 }
@@ -213,47 +234,33 @@ tr:nth-child(even) td {
 }
 
 .pagination{
-    width: 100%;
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 15px;
 }
 
-.previous{
-    display: flex;
+.page-link{
+    box-sizing: border-box;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-right: 10px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
 }
 
-.previous-link, .first-link{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 70px;
+a.page-link:hover{
+    background-color: #D3E2F2;
 }
 
-.current{
-    display: flex;
-    align-items: center;
-    justify-content: center;
+.page-current{
+    background-color: #4A5989;
+    color: #fff;
     font-weight: 500;
-    width: 100px;
-}
-
-.next{
-    display: flex;
-}
-
-.next-link, .last-link{
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 50px;
-}
-
-.previous-link:hover, .first-link:hover,
-.next-link:hover, .last-link:hover{
-    color: #4A5989;
 }
 
 @media (max-width: 864px){
@@ -348,5 +355,4 @@ tr:nth-child(even) td {
 .search-btn:hover {
     background-color: #6a80c1;
     transition: background-color 0.3s;
-}
 }

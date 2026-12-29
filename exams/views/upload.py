@@ -29,14 +29,14 @@ def new_exam(request):
             uploaded_file = request.FILES.get('examFiles')
             if not uploaded_file:
                 messages.error(request, 'No file was uploaded')
-                return redirect('new_exam')
+                return redirect('exams:upload')
 
             doctor_id = request.POST.get('doctor')
             success, response_data = service.step1_extract_and_save(uploaded_file, doctor_id)
 
             if not success:
                 messages.error(request, response_data.get('error', 'Failed to process file'))
-                return redirect('new_exam')
+                return redirect('exams:upload')
 
             for warning in response_data['extracted_data'].get('warnings', []):
                 messages.warning(request, warning)
@@ -56,7 +56,7 @@ def new_exam(request):
             exam_id = request.POST.get('exam_id')
             if not exam_id:
                 messages.error(request, 'Invalid exam ID')
-                return redirect('new_exam')
+                return redirect('exams:upload')
 
             # Prepare form data
             form_data = {
@@ -108,7 +108,7 @@ def new_exam(request):
                 })
 
             messages.success(request, 'Exam uploaded successfully!')
-            return redirect('menu')
+            return redirect('dashboard:menu')
 
     # GET request: show initial upload form
     return render(request, 'exams/new_exam.html')

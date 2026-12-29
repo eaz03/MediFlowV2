@@ -17,22 +17,11 @@ from tests.base_test_case import BaseTestCase
 class KnownBugsTest(BaseTestCase):
     """One test per documented bug. Bug numbers refer to CLAUDE.md §4."""
 
-    # --- Bug 1: exam list ---
-
-    @expectedFailure
-    def test_exam_list_shows_one_row_per_exam(self) -> None:
-        patient = self.create_patient()
-        self.create_exam(patient)
-        self.create_exam(patient)
-        html = self.client.get(reverse('view_patients')).content.decode()
-        # Header row + one row per exam. Today both exams share the patient's row.
-        self.assertEqual(html.count('<tr'), 3)
-
     # --- Bug 8: login protection ---
 
     @expectedFailure
     def test_statistics_requires_login(self) -> None:
-        response = Client().get(reverse('statistics'))
+        response = Client().get(reverse('dashboard:statistics'))
         self.assertEqual(response.status_code, 302)
 
     # --- Bug 11: doctor management ---
@@ -41,7 +30,7 @@ class KnownBugsTest(BaseTestCase):
     def test_deleting_doctor_keeps_their_patients(self) -> None:
         patient = self.create_patient(doctor=self.doctor)
         self.create_exam(patient)
-        self.client.post(reverse('delete_ophthalmologist', args=[self.doctor.medical_license]))
+        self.client.post(reverse('clinic:delete_doctor', args=[self.doctor.id]))
         self.assertTrue(Patient.objects.filter(id=patient.id).exists())
 
     # --- Bug 12: analysis page feedback ---
@@ -49,7 +38,7 @@ class KnownBugsTest(BaseTestCase):
     @expectedFailure
     def test_analysis_page_shows_missing_field_warning(self) -> None:
         exam = self.create_exam(self.create_patient())
-        response = self.client.post(reverse('view_pdf', args=[exam.id]), {'result_analysis': ''})
+        response = self.client.post(reverse('exams:analysis', args=[exam.id]), {'result_analysis': ''})
         self.assertContains(response, 'Please fill in all fields')
 
     # --- Bug 15: accounts without a first name ---
@@ -59,4 +48,4 @@ class KnownBugsTest(BaseTestCase):
         # base.html shows request.user.get_initial, which indexes first_name[0].
         self.user.first_name = ''
         self.user.save()
-        self.assertEqual(self.client.get(reverse('menu')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('dashboard:menu')).status_code, 200)

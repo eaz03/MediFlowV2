@@ -39,14 +39,14 @@ class AnalysisTest(BaseTestCase):
         super().setUp()
         self.patient = self.create_patient(doctor=self.doctor)
         self.exam = self.create_exam(self.patient)
-        self.url = reverse('view_pdf', args=[self.exam.id])
+        self.url = reverse('exams:analysis', args=[self.exam.id])
 
     # view_pdf writes its report to the relative path media/results/ (CLAUDE.md bug 4),
     # which would land in the real media folder, so the generator is replaced here.
     @mock.patch('exams.views.analysis.generate_analysis_pdf')
     def test_saving_marks_exam_analyzed(self, generate: mock.Mock) -> None:
         response = self.client.post(self.url, analysis_form())
-        self.assertRedirects(response, reverse('view_patients'))
+        self.assertRedirects(response, reverse('clinic:patient_list'))
 
         self.exam.refresh_from_db()
         self.assertTrue(self.exam.is_analyzed)
@@ -92,7 +92,7 @@ class AnalysisTest(BaseTestCase):
         self.exam.result_analysis = 'Conclusiones ficticias.'
         self.exam.save()
 
-        response = self.client.get(reverse('download', args=[self.exam.id]))
+        response = self.client.get(reverse('exams:download', args=[self.exam.id]))
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'application/pdf')
         self.assertTrue(response.content.startswith(b'%PDF-'))
@@ -100,4 +100,4 @@ class AnalysisTest(BaseTestCase):
         self.assertTrue(Exam.objects.get(id=self.exam.id).is_analyzed)
 
     def test_download_missing_exam_is_404(self) -> None:
-        self.assertEqual(self.client.get(reverse('download', args=[999999])).status_code, 404)
+        self.assertEqual(self.client.get(reverse('exams:download', args=[999999])).status_code, 404)

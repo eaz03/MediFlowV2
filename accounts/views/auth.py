@@ -13,14 +13,14 @@ from accounts.forms import LoginForm, RegisterDoctorForm
 # Create your views here.
 def register_view(request):
     if request.user.is_authenticated:
-        return redirect('menu')
+        return redirect('dashboard:menu')
 
     if request.method == 'POST':
         form = RegisterDoctorForm(request.POST)
         if form.is_valid():
             form.save()
             messages.success(request, 'Registration completed. You can now log in.')
-            return redirect('login')
+            return redirect('accounts:login')
     else:
         form = RegisterDoctorForm()
 
@@ -42,7 +42,7 @@ def login_view(request):
             if user is not None:
                 auth_login(request, user)
 
-                return redirect('menu')  # Go to the main menu
+                return redirect('dashboard:menu')  # Go to the main menu
             else:
                 return render(request, 'accounts/login.html', {'form': form, 'error_message': error_message})
     else:
@@ -53,4 +53,4 @@ def login_view(request):
 
 def logout_view(request):
     logout(request)
-    return redirect('login')
+    return redirect('accounts:login')

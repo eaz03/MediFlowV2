@@ -10,7 +10,7 @@
 {% block title %}Upload Multiple New Exams{% endblock %}
 
 {% block return %}
-<a href="{% url 'menu' %}" class="back-link">
+<a href="{% url 'dashboard:menu' %}" class="back-link">
     <button class="back-btn">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
             <path d="M7 12L15 4L17.2 6.1L11.3 12L17.2 17.9L15 20L7 12Z" fill="#1C2E45" fill-opacity="0.6"/>
@@ -22,8 +22,8 @@
 
 {% block content %}
 <div class="container" id="bulk-insertion"
-     data-sheet-url="{% url 'bulk_insertion_sheet' %}"
-     data-folder-url="{% url 'bulk_insertion_folder' %}">
+     data-sheet-url="{% url 'exams:bulk_insertion_sheet' %}"
+     data-folder-url="{% url 'exams:bulk_insertion_folder' %}">
     {% csrf_token %}
     <h1>Upload Multiple Exams</h1>
     <p>Select the folder that contains one subfolder per patient, each with that patient's exam PDFs.

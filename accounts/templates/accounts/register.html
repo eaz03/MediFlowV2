@@ -37,14 +37,14 @@
                     <div class="field-errors">{{ form.non_field_errors }}</div>
                 {% endif %}
 
-                <form class="login-form" method="post" action="{% url 'register' %}">
+                <form class="login-form" method="post" action="{% url 'accounts:register' %}">
                     {% csrf_token %}
                     {{ form.as_p }}
                     <div class="btn">
                         <button type="submit" class="submit-btn">Register</button>
                     </div>
                     <div class="register-link">
-                        <a href="{% url 'login' %}">Already have an account? Log in</a>
+                        <a href="{% url 'accounts:login' %}">Already have an account? Log in</a>
                     </div>
                 </form>
             </div>

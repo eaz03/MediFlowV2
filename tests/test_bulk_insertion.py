@@ -24,11 +24,11 @@ class BulkInsertionTest(BaseTestCase):
 
     def upload_sheet(self, sheet: bytes | None = None) -> dict:
         content = fake_excel.valid_sheet() if sheet is None else sheet
-        return self.client.post(reverse('bulk_insertion_sheet'), {'sheet': fake_excel.as_upload(content)}).json()
+        return self.client.post(reverse('exams:bulk_insertion_sheet'), {'sheet': fake_excel.as_upload(content)}).json()
 
     def import_folder(self, folder: str, files: list[tuple[str, bytes]], token: str | None = None) -> dict:
         token = token or self.upload_sheet()['token']
-        response = self.client.post(reverse('bulk_insertion_folder'), {
+        response = self.client.post(reverse('exams:bulk_insertion_folder'), {
             'sheet_token': token,
             'folder': folder,
             'pdfs': [fake_pdfs.as_upload(content, name) for name, content in files],
@@ -39,7 +39,7 @@ class BulkInsertionTest(BaseTestCase):
     # ---------- page and sheet ----------
 
     def test_get_shows_upload_page(self) -> None:
-        response = self.client.get(reverse('bulk_insertion'))
+        response = self.client.get(reverse('exams:bulk_insertion'))
         self.assertTemplateUsed(response, 'exams/bulk_insertion.html')
         self.assertContains(response, 'exams/bulk_insertion.js')
 
@@ -64,13 +64,13 @@ class BulkInsertionTest(BaseTestCase):
         self.assertIn('row 2', body['problems'][1]['error'])
 
     def test_unreadable_sheet_is_rejected(self) -> None:
-        response = self.client.post(reverse('bulk_insertion_sheet'),
+        response = self.client.post(reverse('exams:bulk_insertion_sheet'),
                                     {'sheet': fake_excel.as_upload(b'not a spreadsheet')})
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.json()['status'], 'error')
 
     def test_unknown_sheet_token_is_rejected(self) -> None:
-        response = self.client.post(reverse('bulk_insertion_folder'), {
+        response = self.client.post(reverse('exams:bulk_insertion_folder'), {
             'sheet_token': 'nope', 'folder': ANA_FOLDER,
             'pdfs': [fake_pdfs.as_upload(fake_pdfs.english_exam_pdf(ANA), 'a.pdf')],
         })

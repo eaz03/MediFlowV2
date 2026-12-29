@@ -22,7 +22,7 @@
                 <div class="login-name">
                     <p>MediFlow</p>
                 </div>
-                <form class="login-form" method="post" action="{% url 'login' %}">
+                <form class="login-form" method="post" action="{% url 'accounts:login' %}">
                     {% csrf_token %}
                     <div class="email-label">
                         <label for="email">E-mail</label>
@@ -43,7 +43,7 @@
                         <button type="submit" class="submit-btn">Log in</button>
                     </div>
                     <div style="margin-top: 12px; text-align: center;">
-                        <a href="{% url 'register' %}">Create account</a>
+                        <a href="{% url 'accounts:register' %}">Create account</a>
                     </div>
                 </form>
             </div>

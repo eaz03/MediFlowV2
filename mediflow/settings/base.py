@@ -101,8 +101,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # URL names, not paths, so they keep working if the URL layout changes.
-LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'menu'
+LOGIN_URL = 'accounts:login'
+LOGIN_REDIRECT_URL = 'dashboard:menu'
 LOGOUT_REDIRECT_URL = 'login'
 
 

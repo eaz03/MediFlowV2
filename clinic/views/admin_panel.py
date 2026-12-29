@@ -31,33 +31,18 @@ def administrator(request):
 
 
 @login_required
-def edit_patient(request, identification):
-    patient = get_object_or_404(Patient, identification=identification)
+def edit_patient(request, pk):
+    patient = get_object_or_404(Patient, pk=pk)
     
     if request.method == 'POST':
         form = EditPatientForm(request.POST, instance=patient)
         if form.is_valid():
             form.save()
             messages.success(request, 'Patient updated successfully!')
-            return redirect('administrator')
+            return redirect('clinic:admin_panel')
         else:
             messages.error(request, 'Something went wrong. Please verify and try again.')
     else:
         form = EditPatientForm(instance=patient)
     
     return render(request, 'clinic/edit_patient.html', {'form': form})
-
-
-# Deletes by national ID; the patient list deletes by primary key (unified in R8).
-@login_required
-def admin_delete_patient(request, identification):
-    if request.method == 'POST':
-        patient = Patient.objects.filter(identification=identification).first()
-        if patient:
-            patient.delete()
-            messages.success(request, f'Patient with ID {identification} deleted successfully!')
-        else:
-            messages.error(request, f'Patient with ID {identification} not found.')
-        return redirect('administrator')
-
-    return redirect('administrator')

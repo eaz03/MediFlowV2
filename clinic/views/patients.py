@@ -4,12 +4,12 @@
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from clinic.forms import AddPatientForm
 from clinic.models import Ophthalmologist, Patient
-from exams.models import Exam
+from clinic.services.patient_list import paginate_patient_exams
 
 
 @login_required
@@ -21,7 +21,7 @@ def view_patients(request):
     patients = Patient.objects.all()
     doctors = Ophthalmologist.objects.all()
 
-    if selected_doctor_id:
+    if selected_doctor_id.isdecimal():
         patients = patients.filter(doctor_id=selected_doctor_id)
 
     if searchPatient:
@@ -31,11 +31,15 @@ def view_patients(request):
         except ValueError:
             patients = patients.filter(name__icontains=searchPatient) | patients.filter(last_name__icontains=searchPatient)
 
-    paginator_patients = Paginator(patients, 10)
-    files = Exam.objects.all()
-    page_number = request.GET.get('page')
-    page_patients = paginator_patients.get_page(page_number)
-    return render(request, 'clinic/view_patients.html', {'files':files, 'patients': patients, 'searchPatient': searchPatient, 'page_patients': page_patients, 'doctors': doctors, 'selected_doctor_id': selected_doctor_id})
+    page, patient_groups = paginate_patient_exams(patients, request.GET.get('page'))
+    return render(request, 'clinic/view_patients.html', {
+        'page': page,
+        'page_range': page.paginator.get_elided_page_range(page.number, on_each_side=2, on_ends=1),
+        'patient_groups': patient_groups,
+        'searchPatient': searchPatient,
+        'doctors': doctors,
+        'selected_doctor_id': selected_doctor_id,
+    })
 
 
 @login_required
@@ -45,7 +49,7 @@ def new_patient(request):
         if form.is_valid():
             form.save()
             messages.success(request, 'Patient created successfully!')
-            return redirect("menu")
+            return redirect("dashboard:menu")
         else:
             messages.error(request, 'Something went wrong. Please verify and try again.')
     else:
@@ -54,17 +58,18 @@ def new_patient(request):
 
 
 @login_required
-def delete_patient(request, patient_id):
-    try:
-        patient = Patient.objects.get(id=patient_id)
-    except Patient.DoesNotExist:
-        messages.error(request, 'Patient not found.')
-        return redirect('view_patients')
-    
+def delete_patient(request, pk):
+    """Delete a patient (POST only), then return to `next` or the patient list."""
     if request.method == 'POST':
-        patient_name = f"{patient.name} {patient.last_name}"
-        patient.delete()
-        messages.success(request, f'Patient {patient_name} deleted successfully!')
-        return redirect('view_patients')
-    else:
-        return redirect('view_patients')
+        patient = Patient.objects.filter(pk=pk).first()
+        if patient:
+            patient_name = patient.full_name()
+            patient.delete()
+            messages.success(request, f'Patient {patient_name} deleted successfully!')
+        else:
+            messages.error(request, 'Patient not found.')
+
+    next_url = request.POST.get('next', '')
+    if url_has_allowed_host_and_scheme(next_url, allowed_hosts=None):
+        return redirect(next_url)
+    return redirect('clinic:patient_list')

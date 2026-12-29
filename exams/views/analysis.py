@@ -25,8 +25,8 @@ def next_exam(request):
         next_exams = Exam.objects.filter(is_analyzed=False)
         next_exam = next_exams.first()
         if next_exam:
-            return redirect('view_pdf', pk=next_exam.id)
-    return redirect('view_patients')
+            return redirect('exams:analysis', pk=next_exam.id)
+    return redirect('clinic:patient_list')
 
 
 @login_required
@@ -105,7 +105,7 @@ def view_pdf(request, pk):
                 exam.save()
 
             messages.success(request, 'Analysis and patient data saved successfully!')
-            return redirect('view_patients')
+            return redirect('clinic:patient_list')
         except Exception:
             messages.error(request, 'Could not save the analysis. Please review the data and try again.')
     return render(request, 'exams/view_pdf.html', {

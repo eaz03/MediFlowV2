@@ -17,8 +17,8 @@ logger = logging.getLogger(__name__)
 
 
 @login_required
-def download(request, path):
-    exam = get_object_or_404(Exam, pk=path)
+def download(request, pk):
+    exam = get_object_or_404(Exam, pk=pk)
     exam.result_analysis = exam.result_analysis
     exam.is_analyzed = True
     exam.analysis_date = datetime.now()

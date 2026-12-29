@@ -14,7 +14,7 @@ def create_user(request):
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect('menu')  
+            return redirect('dashboard:menu')  
     else:
         form = CustomUserCreationForm()
 

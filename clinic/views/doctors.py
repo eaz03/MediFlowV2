@@ -17,7 +17,7 @@ def new_ophthalmologist(request):
         if form.is_valid():
             form.save()
             messages.success(request, 'Ophthalmologist created successfully!')
-            return redirect("administrator")
+            return redirect("clinic:admin_panel")
         else:
             messages.error(request, 'Something went wrong. Please verify and try again.')
     else:
@@ -26,15 +26,15 @@ def new_ophthalmologist(request):
 
 
 @login_required
-def edit_ophthalmologist(request, medical_license):
-    doctor = get_object_or_404(Ophthalmologist, medical_license=medical_license)
+def edit_ophthalmologist(request, pk):
+    doctor = get_object_or_404(Ophthalmologist, pk=pk)
     
     if request.method == 'POST':
         form = EditOphthalmologistForm(request.POST, instance=doctor)
         if form.is_valid():
             form.save()
             messages.success(request, 'Ophthalmologist updated successfully!')
-            return redirect('administrator')
+            return redirect('clinic:admin_panel')
         else:
             messages.error(request, 'Something went wrong. Please verify and try again.')
     else:
@@ -44,14 +44,13 @@ def edit_ophthalmologist(request, medical_license):
 
 
 @login_required
-def delete_ophthalmologist(request, medical_license):
+def delete_ophthalmologist(request, pk):
     if request.method == 'POST':
-        ophthalmologist = Ophthalmologist.objects.get(medical_license=medical_license)
-        if ophthalmologist:
-            ophthalmologist.delete()
-            messages.success(request, f'Ophthalmologist with medical license {medical_license} deleted successfully!')
+        doctor = Ophthalmologist.objects.filter(pk=pk).first()
+        if doctor:
+            doctor.delete()
+            messages.success(request, f'Ophthalmologist with medical license {doctor.medical_license} deleted successfully!')
         else:
-            messages.error(request, f'Ophthalmologist with medical license {medical_license} not found.')
-        return redirect('administrator')
+            messages.error(request, 'Ophthalmologist not found.')
 
-    return redirect('administrator')
+    return redirect('clinic:admin_panel')

@@ -16,7 +16,7 @@ class SingleUploadTest(BaseTestCase):
     """The two-step upload flow in exams.views.new_exam and ExamUploadService."""
 
     def upload(self, content: bytes, name: str = 'exam.pdf'):
-        return self.client.post(reverse('new_exam'), {
+        return self.client.post(reverse('exams:upload'), {
             'new_exam': '',
             'examFiles': fake_pdfs.as_upload(content, name),
             'doctor': self.doctor.id,
@@ -42,7 +42,7 @@ class SingleUploadTest(BaseTestCase):
             'exam_type': 'Nervio_optico',
         }
         data.update(overrides)
-        return self.client.post(reverse('new_exam'), data)
+        return self.client.post(reverse('exams:upload'), data)
 
     def test_step1_extracts_data_and_creates_unvalidated_exam(self) -> None:
         response = self.upload(fake_pdfs.english_exam_pdf())
@@ -71,7 +71,7 @@ class SingleUploadTest(BaseTestCase):
         exam = Exam.objects.get()
 
         response = self.confirm(exam, patient_address='Carrera Inventada 45')
-        self.assertRedirects(response, reverse('menu'))
+        self.assertRedirects(response, reverse('dashboard:menu'))
 
         exam.refresh_from_db()
         self.assertTrue(exam.is_validated)
@@ -96,20 +96,20 @@ class SingleUploadTest(BaseTestCase):
 
     def test_rejects_pdf_without_patient_id(self) -> None:
         response = self.upload(fake_pdfs.no_id_exam_pdf())
-        self.assertRedirects(response, reverse('new_exam'))
+        self.assertRedirects(response, reverse('exams:upload'))
         self.assertFalse(Exam.objects.exists())
 
     def test_rejects_pdf_without_text(self) -> None:
         response = self.upload(fake_pdfs.no_text_pdf())
-        self.assertRedirects(response, reverse('new_exam'))
+        self.assertRedirects(response, reverse('exams:upload'))
         self.assertFalse(Exam.objects.exists())
 
     def test_rejects_non_pdf_file(self) -> None:
         response = self.upload(b'plain text', name='notes.txt')
-        self.assertRedirects(response, reverse('new_exam'))
+        self.assertRedirects(response, reverse('exams:upload'))
         self.assertFalse(Exam.objects.exists())
 
     def test_rejects_missing_file(self) -> None:
-        response = self.client.post(reverse('new_exam'), {'new_exam': ''})
-        self.assertRedirects(response, reverse('new_exam'))
+        response = self.client.post(reverse('exams:upload'), {'new_exam': ''})
+        self.assertRedirects(response, reverse('exams:upload'))
         self.assertFalse(Exam.objects.exists())

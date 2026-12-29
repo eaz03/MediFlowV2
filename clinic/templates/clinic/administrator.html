@@ -10,7 +10,7 @@
 {% block title %}Mediflow - Administrator{% endblock %}
 
 {% block return %}
-<a href="{% url 'menu' %}" class="back-link">
+<a href="{% url 'dashboard:menu' %}" class="back-link">
     <button class="back-btn">
         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
             <path d="M7 12L15 4L17.2 6.1L11.3 12L17.2 17.9L15 20L7 12Z" fill="#1C2E45" fill-opacity="0.6"/>
@@ -66,12 +66,12 @@
                 <td>{{ doctor.specialty }}</td>
                 <td>{{ doctor.email }}</td>
                 <td>
-                    <a href="{% url 'edit_ophthalmologist' doctor.medical_license %}">
+                    <a href="{% url 'clinic:edit_doctor' doctor.pk %}">
                         <button class="edit-btn">
                             Edit
                         </button>
                     </a>
-                    <button type="button" class="delete-btn" onclick="openDoctorModal('{{ doctor.medical_license }}', '{{ doctor.name }}', '{{ doctor.last_name }}')">
+                    <button type="button" class="delete-btn" onclick="openDoctorModal('{% url 'clinic:delete_doctor' doctor.pk %}', '{{ doctor.medical_license }}', '{{ doctor.name }}', '{{ doctor.last_name }}')">
                         Delete
                     </button>
                 </td>
@@ -115,6 +115,7 @@
             <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
             <form id="deleteForm" method="POST" action="">
                 {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'clinic:admin_panel' %}">
                 <button type="submit" class="confirm-btn">Confirm</button>
             </form>
         </div>
@@ -165,13 +166,13 @@
                 {% endfor %}
                 
                 <td>
-                    <a href="{% url 'edit_patient' patient.identification %}">
+                    <a href="{% url 'clinic:edit_patient' patient.pk %}">
                         <button class="edit-btn">
                             Edit
                         </button>
                     </a>
 
-                    <button type="button" class="delete-btn" onclick="openPatientModal('{{ patient.identification }}', '{{ patient.name }}', '{{ patient.last_name }}')">
+                    <button type="button" class="delete-btn" onclick="openPatientModal('{% url 'clinic:delete_patient' patient.pk %}', '{{ patient.identification }}', '{{ patient.name }}', '{{ patient.last_name }}')">
                         Delete
                     </button>
                 </td>
@@ -215,6 +216,7 @@
             <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
             <form id="deleteForm" method="POST" action="">
                 {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'clinic:admin_panel' %}">
                 <button type="submit" class="confirm-btn">Confirm</button>
             </form>
         </div>
@@ -278,22 +280,22 @@
         }
     }
 
-    function openDoctorModal(medicalLicense, firstName, lastName) {
+    function openDoctorModal(deleteUrl, medicalLicense, firstName, lastName) {
         const modalMessage = document.getElementById('modalMessage');
         modalMessage.innerHTML = `Are you sure you want to delete the ophthalmologist ${firstName} ${lastName} with medical license ${medicalLicense}?`;
 
         const deleteForm = document.getElementById('deleteForm');
-        deleteForm.action = "{% url 'delete_ophthalmologist' 'placeholder' %}".replace('placeholder', medicalLicense);
+        deleteForm.action = deleteUrl;
 
         document.getElementById('confirmDeleteDoctorModal').style.display = "block";
     }
 
-    function openPatientModal(identification, firstName, lastName) {
+    function openPatientModal(deleteUrl, identification, firstName, lastName) {
         const modalMessage = document.getElementById('modalMessage');
         modalMessage.innerHTML = `Are you sure you want to delete the patient ${firstName} ${lastName} with identification ${identification}?`;
 
         const deleteForm = document.getElementById('deleteForm');
-        deleteForm.action = "{% url 'delete_patient' 'placeholder' %}".replace('placeholder', identification);
+        deleteForm.action = deleteUrl;
 
         document.getElementById('confirmDeleteDoctorModal').style.display = "block";
     }
